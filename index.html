@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>대권주자 - 청와대로 가는 길</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+  background: radial-gradient(ellipse at top, #1a2744 0%, #0b1120 60%, #060a14 100%);
+  min-height: 100vh;
+  color: #f1f5f9;
+  padding: 12px;
+  user-select: none;
+  overflow-x: hidden;
+}
+
+.container { max-width: 1340px; margin: 0 auto; }
+
+/* ===== Header ===== */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.header .title-area h1 {
+  font-size: 1.7rem;
+  background: linear-gradient(135deg, #ffd700, #ff8c00);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: 1px;
+}
+.header .title-area .sub { font-size: 0.78rem; color: #94a3b8; }
+.header .player-card {
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,215,0,0.2);
+  padding: 8px 14px; border-radius: 12px;
+}
+.header .player-card .avatar { font-size: 2rem; }
+.header .player-card .pdata .pname { font-weight: bold; font-size: 1rem; }
+.header .player-card .pdata .prank { font-size: 0.75rem; color: #c084fc; }
+
+/* ===== Stats Bar ===== */
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.stat {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+  padding: 8px 10px;
+  text-align: center;
+  position: relative;
+}
+.stat .label { font-size: 0.72rem; color: #94a3b8; margin-bottom: 3px; }
+.stat .value { font-size: 1.15rem; font-weight: bold; }
+.stat .sub { font-size: 0.66rem; color: #64748b; margin-top: 1px; }
+.stat.money .value { color: #4ade80; }
+.stat.fame .value { color: #fbbf24; }
+.stat.power .value { color: #c084fc; }
+.stat.mult .value { color: #f472b6; }
+.stat.income .value { color: #38bdf8; }
+.stat.mult {
+  background: linear-gradient(135deg, rgba(244,114,182,0.15), rgba(0,0,0,0.2));
+  border-color: rgba(244,114,182,0.3);
+}
+
+/* ===== Main Grid ===== */
+.main-grid { display: grid; grid-template-columns: 380px 1fr; gap: 12px; }
+
+.panel {
+  background: rgba(15,23,42,0.6);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 14px;
+  padding: 16px;
+}
+.panel h2 {
+  font-size: 1.05rem; margin-bottom: 10px; color: #ffd700;
+  border-bottom: 1px solid rgba(255,215,0,0.25); padding-bottom: 7px;
+}
+
+/* ===== Click Zone ===== */
+.click-zone { text-align: center; margin-bottom: 14px; }
+.character {
+  font-size: 6rem;
+  cursor: pointer;
+  display: inline-block;
+  transition: transform 0.08s;
+  filter: drop-shadow(0 8px 20px rgba(255,215,0,0.25));
+  line-height: 1;
+  margin: 6px 0;
+}
+.character:active { transform: scale(0.88); }
+.character.pop { animation: pop 0.25s; }
+@keyframes pop { 0%{transform:scale(1);} 50%{transform:scale(1.12);} 100%{transform:scale(1);} }
+
+.click-hint { font-size: 0.85rem; color: #94a3b8; margin-bottom: 6px; }
+.click-value { font-size: 1.05rem; color: #4ade80; font-weight: bold; }
+.speech-bubble {
+  display: inline-block;
+  background: #fff; color: #1e293b;
+  padding: 6px 14px; border-radius: 16px;
+  font-size: 0.82rem; font-weight: bold;
+  position: relative; margin-bottom: 8px;
+  min-height: 30px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  opacity: 0; transition: opacity 0.2s;
+}
+.speech-bubble.show { opacity: 1; }
+.speech-bubble:after {
+  content: ''; position: absolute; bottom: -7px; left: 50%; transform: translateX(-50%);
+  border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 7px solid #fff;
+}
+
+/* Combo meter */
+.combo-area { margin: 10px 0; }
+.combo-label { font-size: 0.8rem; color: #fbbf24; font-weight: bold; height: 18px; }
+.combo-bar-bg {
+  height: 8px; background: rgba(0,0,0,0.4); border-radius: 4px; overflow: hidden; margin-top: 3px;
+}
+.combo-bar-fill {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, #fbbf24, #f97316, #ef4444);
+  transition: width 0.1s;
+}
+
+/* PR activities */
+.pr-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 4px; }
+.pr-btn {
+  background: rgba(56,189,248,0.08);
+  border: 1px solid rgba(56,189,248,0.25);
+  color: #e2e8f0; padding: 8px 6px; border-radius: 8px; cursor: pointer;
+  font-family: inherit; text-align: center; transition: background 0.12s;
+}
+.pr-btn:hover:not(:disabled) { background: rgba(56,189,248,0.2); }
+.pr-btn:active:not(:disabled) { background: rgba(56,189,248,0.35); }
+.pr-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.pr-btn .pr-name { font-size: 0.82rem; font-weight: bold; }
+.pr-btn .pr-cost { font-size: 0.7rem; color: #94a3b8; }
+.pr-btn .pr-gain { font-size: 0.7rem; color: #fbbf24; }
+
+/* Election button */
+.election-cta {
+  width: 100%; margin-top: 12px; padding: 14px;
+  font-size: 1.05rem; font-weight: bold; letter-spacing: 1px;
+  background: linear-gradient(135deg, #dc2626, #b91c1c);
+  color: #fff; border: none; border-radius: 12px; cursor: pointer;
+  box-shadow: 0 4px 16px rgba(220,38,38,0.35);
+}
+.election-cta:hover:not(:disabled) { background: linear-gradient(135deg, #ef4444, #dc2626); }
+.election-cta:active:not(:disabled) { transform: translateY(1px); }
+.election-cta:disabled { background: #334155; color: #64748b; cursor: not-allowed; box-shadow: none; }
+.election-req { font-size: 0.74rem; color: #94a3b8; margin-top: 6px; text-align: center; line-height: 1.5; }
+
+/* ===== Tabs ===== */
+.tabs { display: flex; gap: 5px; margin-bottom: 12px; flex-wrap: wrap; }
+.tab {
+  flex: 1; min-width: 80px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  color: #94a3b8; padding: 9px 6px; border-radius: 9px; cursor: pointer;
+  font-family: inherit; font-size: 0.85rem; font-weight: bold; transition: all 0.15s;
+}
+.tab:hover { background: rgba(255,255,255,0.08); }
+.tab.active { background: linear-gradient(135deg, #ffd700, #f59e0b); color: #1e293b; border-color: transparent; }
+.tab .badge {
+  display: inline-block; background: #ef4444; color: #fff; font-size: 0.62rem;
+  padding: 0 5px; border-radius: 8px; margin-left: 3px;
+}
+
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+.list-scroll { max-height: 520px; overflow-y: auto; padding-right: 5px; }
+.list-scroll::-webkit-scrollbar { width: 6px; }
+.list-scroll::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); }
+.list-scroll::-webkit-scrollbar-thumb { background: rgba(255,215,0,0.4); border-radius: 3px; }
+
+/* List items */
+.item {
+  display: flex; align-items: center; gap: 12px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 10px; padding: 10px 12px; margin-bottom: 7px;
+}
+.item.owned { border-color: rgba(74,222,128,0.3); background: rgba(74,222,128,0.04); }
+.item.locked { opacity: 0.5; }
+.item .icon { font-size: 2rem; line-height: 1; }
+.item .info { flex: 1; min-width: 0; }
+.item .iname { font-weight: bold; font-size: 0.92rem; }
+.item .idesc { font-size: 0.74rem; color: #94a3b8; margin-top: 1px; }
+.item .imeta { font-size: 0.72rem; color: #38bdf8; margin-top: 2px; }
+.item .icost { font-size: 0.8rem; color: #4ade80; font-weight: bold; }
+.item .level-badge {
+  background: rgba(255,215,0,0.15); color: #fbbf24; font-size: 0.7rem;
+  padding: 1px 7px; border-radius: 10px; font-weight: bold;
+}
+.item button {
+  background: #3b82f6; color: #fff; border: none; padding: 9px 14px;
+  border-radius: 8px; cursor: pointer; font-size: 0.82rem; font-weight: bold;
+  white-space: nowrap; font-family: inherit;
+}
+.item button:hover:not(:disabled) { background: #2563eb; }
+.item button:active:not(:disabled) { background: #1d4ed8; }
+.item button:disabled { background: #334155; color: #64748b; cursor: not-allowed; }
+.milestone-bar {
+  height: 4px; background: rgba(0,0,0,0.4); border-radius: 2px; margin-top: 4px; overflow: hidden;
+}
+.milestone-fill { height: 100%; background: linear-gradient(90deg,#a855f7,#ec4899); transition: width 0.3s; }
+
+.tab-intro { font-size: 0.8rem; color: #94a3b8; margin-bottom: 10px; line-height: 1.5; }
+
+/* ===== Golden Voter ===== */
+.golden-voter {
+  position: fixed; font-size: 3.2rem; cursor: pointer; z-index: 150;
+  transition: left linear; top: 40%;
+  filter: drop-shadow(0 0 12px gold); animation: spin 1.2s linear infinite;
+}
+@keyframes spin { from{transform:rotate(0);} to{transform:rotate(360deg);} }
+
+/* ===== Float / Notify ===== */
+.float-text {
+  position: fixed; pointer-events: none; font-weight: bold; z-index: 999;
+  animation: floatUp 1s forwards; text-shadow: 0 0 8px rgba(0,0,0,0.8); font-size: 1.3rem;
+}
+@keyframes floatUp { to { transform: translateY(-70px); opacity: 0; } }
+
+.notifications { position: fixed; top: 12px; right: 12px; z-index: 200; pointer-events: none; }
+.notification {
+  background: rgba(2,6,23,0.94); border-left: 4px solid #4ade80;
+  padding: 9px 15px; margin-bottom: 7px; border-radius: 6px;
+  font-size: 0.85rem; animation: slideIn 0.3s, fadeOut 0.4s 2.6s forwards;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.4); max-width: 320px;
+}
+@keyframes slideIn { from{transform:translateX(110%);opacity:0;} to{transform:translateX(0);opacity:1;} }
+@keyframes fadeOut { to{opacity:0;transform:translateX(110%);} }
+
+/* Buff banner */
+.buff-banner {
+  position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+  background: linear-gradient(135deg, #f59e0b, #ef4444); color: #fff;
+  padding: 8px 20px; border-radius: 20px; font-weight: bold; z-index: 180;
+  box-shadow: 0 4px 20px rgba(239,68,68,0.5); font-size: 0.9rem;
+  display: none;
+}
+
+/* ===== Modal ===== */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(2,6,23,0.88);
+  display: flex; justify-content: center; align-items: center; z-index: 300;
+  backdrop-filter: blur(6px); padding: 15px;
+}
+.modal-overlay.hidden { display: none; }
+.modal {
+  background: linear-gradient(150deg, #1e293b, #0f172a);
+  border: 2px solid #ffd700; border-radius: 18px; padding: 26px;
+  max-width: 740px; width: 100%; max-height: 92vh; overflow-y: auto;
+  box-shadow: 0 24px 70px rgba(0,0,0,0.6);
+}
+.modal h2 { color: #ffd700; margin-bottom: 16px; text-align: center; font-size: 1.4rem; }
+.modal h3 { color: #ffd700; margin-bottom: 10px; font-size: 1.05rem; }
+
+/* Background selection */
+.bg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.bg-card {
+  background: rgba(255,255,255,0.04); border: 2px solid rgba(255,255,255,0.1);
+  border-radius: 12px; padding: 16px; cursor: pointer; text-align: center; transition: all 0.18s;
+}
+.bg-card:hover { border-color: #ffd700; background: rgba(255,215,0,0.06); transform: translateY(-3px); }
+.bg-card .bg-emoji { font-size: 3rem; }
+.bg-card .bg-name { font-weight: bold; font-size: 1.1rem; margin: 6px 0; }
+.bg-card .bg-desc { font-size: 0.82rem; color: #94a3b8; margin-bottom: 8px; }
+.bg-card .bg-bonus { font-size: 0.82rem; color: #4ade80; font-weight: bold; }
+
+/* Story */
+.story-box {
+  background: rgba(0,0,0,0.35); border-left: 4px solid #ffd700;
+  padding: 16px; border-radius: 10px; line-height: 1.8; font-size: 0.95rem; margin-bottom: 16px;
+}
+.story-box .narrator { color: #fbbf24; font-weight: bold; font-size: 0.85rem; margin-bottom: 6px; }
+
+/* Region cards */
+.region-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap: 11px; margin-bottom: 16px; }
+.region-card {
+  background: rgba(255,255,255,0.04); border: 2px solid rgba(255,255,255,0.1);
+  border-radius: 11px; padding: 14px; cursor: pointer; transition: all 0.18s;
+}
+.region-card:hover { border-color: #ffd700; background: rgba(255,215,0,0.05); transform: translateY(-2px); }
+.region-card .rname { font-weight: bold; font-size: 1.05rem; margin-bottom: 6px; }
+.region-card .rinfo { font-size: 0.78rem; color: #cbd5e1; margin-bottom: 2px; }
+.region-card .rrew { font-size: 0.78rem; color: #4ade80; margin-top: 4px; font-weight: bold; }
+.region-card .wrate { margin-top: 7px; padding: 4px 8px; background: rgba(0,0,0,0.3); border-radius: 6px; text-align: center; font-size: 0.85rem; }
+.wrate.high { color: #4ade80; } .wrate.mid { color: #fbbf24; } .wrate.low { color: #ef4444; }
+
+/* Poll */
+.poll { display: flex; gap: 14px; margin: 16px 0; background: rgba(0,0,0,0.35); padding: 16px; border-radius: 11px; }
+.poll-side { flex: 1; text-align: center; }
+.poll-side .cname { font-weight: bold; margin-bottom: 6px; font-size: 0.95rem; }
+.poll-side .pct { font-size: 2.3rem; font-weight: bold; line-height: 1; }
+.poll-side.me .pct { color: #4ade80; } .poll-side.op .pct { color: #ef4444; }
+.pbar { height: 22px; background: rgba(0,0,0,0.5); border-radius: 5px; overflow: hidden; margin-top: 10px; }
+.pbar-fill { height: 100%; transition: width 0.6s cubic-bezier(0.4,0,0.2,1); }
+.pbar-fill.me { background: linear-gradient(90deg,#10b981,#4ade80); }
+.pbar-fill.op { background: linear-gradient(90deg,#ef4444,#dc2626); }
+
+.turn-info {
+  background: linear-gradient(135deg, rgba(255,215,0,0.14), rgba(255,140,0,0.08));
+  border: 1px solid rgba(255,215,0,0.3); padding: 11px; border-radius: 9px;
+  text-align: center; margin-bottom: 14px; font-size: 0.92rem;
+}
+.turn-info b { color: #ffd700; }
+
+.action-btn {
+  width: 100%; text-align: left; background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.1); color: #f1f5f9; padding: 11px 13px;
+  margin-bottom: 7px; border-radius: 9px; cursor: pointer; font-family: inherit;
+}
+.action-btn:hover:not(:disabled) { background: rgba(255,215,0,0.1); border-color: #ffd700; }
+.action-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.action-btn .at { font-weight: bold; margin-bottom: 2px; }
+.action-btn .ad { font-size: 0.8rem; color: #94a3b8; }
+
+.debate-q {
+  background: rgba(0,0,0,0.35); padding: 16px; border-radius: 10px; margin-bottom: 16px; border-left: 4px solid #ffd700;
+}
+.debate-q .mod { color: #ffd700; font-weight: bold; margin-bottom: 6px; font-size: 0.85rem; }
+.debate-q .qt { font-size: 1.02rem; line-height: 1.5; }
+
+.result-box { background: rgba(0,0,0,0.35); padding: 16px; border-radius: 10px; margin: 14px 0; border: 1px solid rgba(255,255,255,0.1); }
+.result-box.win { background: linear-gradient(135deg, rgba(74,222,128,0.15), rgba(0,0,0,0.35)); border-color: rgba(74,222,128,0.4); }
+.result-box.lose { background: linear-gradient(135deg, rgba(239,68,68,0.15), rgba(0,0,0,0.35)); border-color: rgba(239,68,68,0.4); }
+.result-box.jump {
+  background: linear-gradient(135deg, rgba(244,114,182,0.2), rgba(168,85,247,0.15));
+  border-color: rgba(244,114,182,0.5);
+}
+.result-box.president {
+  background: linear-gradient(135deg, #ffd700, #ff8c00); color: #1e293b;
+  text-align: center; border: 3px solid #fff; padding: 24px;
+}
+.result-box.president h2 { color: #1e293b; }
+
+.btn-primary { background: linear-gradient(135deg,#3b82f6,#2563eb); color: #fff; border: none; padding: 11px 26px; border-radius: 9px; cursor: pointer; font-weight: bold; font-family: inherit; font-size: 0.95rem; }
+.btn-secondary { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); padding: 11px 26px; border-radius: 9px; cursor: pointer; font-weight: bold; font-family: inherit; font-size: 0.95rem; }
+.modal-actions { display: flex; justify-content: center; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+
+/* Achievement */
+.ach-item { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 9px; margin-bottom: 6px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); }
+.ach-item.done { background: rgba(255,215,0,0.08); border-color: rgba(255,215,0,0.3); }
+.ach-item.done .ach-icon { filter: none; }
+.ach-item .ach-icon { font-size: 1.8rem; filter: grayscale(1) opacity(0.4); }
+.ach-item .ach-name { font-weight: bold; font-size: 0.9rem; }
+.ach-item .ach-desc { font-size: 0.74rem; color: #94a3b8; }
+.ach-item .ach-status { margin-left: auto; font-size: 1.2rem; }
+
+.utility-bar { display: flex; justify-content: center; gap: 10px; margin-top: 16px; }
+.utility-bar button { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: #94a3b8; padding: 6px 14px; border-radius: 7px; cursor: pointer; font-size: 0.8rem; font-family: inherit; }
+.utility-bar button:hover { background: rgba(255,255,255,0.12); color: #fff; }
+.utility-bar .reset { background: rgba(239,68,68,0.12); border-color: rgba(239,68,68,0.3); color: #fca5a5; }
+
+.tut-list { list-style: none; }
+.tut-list li { padding: 7px 11px; margin-bottom: 5px; background: rgba(255,255,255,0.04); border-left: 3px solid #ffd700; border-radius: 5px; line-height: 1.5; font-size: 0.88rem; }
+
+@media (max-width: 900px) {
+  .main-grid { grid-template-columns: 1fr; }
+  .stats-bar { grid-template-columns: repeat(3, 1fr); }
+  .bg-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="title-area">
+      <h1>대권주자</h1>
+      <div class="sub">청와대로 가는 길 — 일반시민에서 대통령까지</div>
+    </div>
+    <div class="player-card">
+      <div class="avatar" id="hdrAvatar">👤</div>
+      <div class="pdata">
+        <div class="pname" id="hdrName">홍길동</div>
+        <div class="prank" id="hdrRank">일반시민</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat money"><div class="label">💰 자금</div><div class="value" id="sMoney">0</div></div>
+    <div class="stat fame"><div class="label">⭐ 유명도</div><div class="value" id="sFame">0</div></div>
+    <div class="stat power"><div class="label">🏛️ 정치력</div><div class="value" id="sPower">0</div></div>
+    <div class="stat income"><div class="label">📈 초당 수입</div><div class="value" id="sIncome">0</div></div>
+    <div class="stat mult"><div class="label">🚀 전체 배수</div><div class="value" id="sMult">x1</div><div class="sub" id="sMultBreak"></div></div>
+  </div>
+
+  <div class="main-grid">
+    <!-- LEFT -->
+    <div class="panel">
+      <div class="click-zone">
+        <div class="speech-bubble" id="speech">&nbsp;</div>
+        <div><span class="character" id="character">👤</span></div>
+        <div class="click-hint">탭하여 유권자와 악수 →</div>
+        <div class="click-value">클릭당 <span id="clickVal">1</span>원</div>
+        <div class="combo-area">
+          <div class="combo-label" id="comboLabel">&nbsp;</div>
+          <div class="combo-bar-bg"><div class="combo-bar-fill" id="comboFill"></div></div>
+        </div>
+      </div>
+
+      <h2>📣 홍보 활동 (유명도 ↑)</h2>
+      <div class="pr-list" id="prList"></div>
+
+      <button class="election-cta" id="electionBtn">🗳️ 선거 출마</button>
+      <div class="election-req" id="electionReq"></div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="panel">
+      <div class="tabs">
+        <button class="tab active" data-tab="biz" onclick="switchTab('biz')">🏢 사업체</button>
+        <button class="tab" data-tab="org" onclick="switchTab('org')">🤝 조직</button>
+        <button class="tab" data-tab="policy" onclick="switchTab('policy')">📜 정책</button>
+        <button class="tab" data-tab="ach" onclick="switchTab('ach')">🏆 업적</button>
+      </div>
+
+      <div class="tab-content active" id="tab-biz">
+        <div class="tab-intro">💡 사업체는 <b>자동으로 자금</b>을 법니다. 같은 사업체를 여러 번 사면 <b>마일스톤(10·25·50·100개)</b>마다 수입이 <b style="color:#f472b6;">x2</b>로 폭증합니다!</div>
+        <div class="list-scroll" id="bizList"></div>
+      </div>
+
+      <div class="tab-content" id="tab-org">
+        <div class="tab-intro">💡 조직/인맥은 <b style="color:#f472b6;">전체 수입에 곱연산</b>되는 영구 배수입니다. 퀀텀점프의 핵심!</div>
+        <div class="list-scroll" id="orgList"></div>
+      </div>
+
+      <div class="tab-content" id="tab-policy">
+        <div class="tab-intro">💡 직책을 가지면 <b style="color:#c084fc;">정치력</b>이 쌓입니다. 정치력으로 강력한 <b>정책</b>을 시행해 영구 버프를 얻으세요. (직책이 있어야 사용 가능)</div>
+        <div class="list-scroll" id="policyList"></div>
+      </div>
+
+      <div class="tab-content" id="tab-ach">
+        <div class="tab-intro">💡 업적을 달성하면 보너스를 받습니다.</div>
+        <div class="list-scroll" id="achList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="utility-bar">
+    <button onclick="showTutorial()">📖 게임 설명</button>
+    <button class="reset" onclick="resetGame()">🔄 처음부터</button>
+  </div>
+</div>
+
+<div class="buff-banner" id="buffBanner"></div>
+<div class="modal-overlay hidden" id="modal"><div class="modal" id="modalContent"></div></div>
+<div class="notifications" id="notifications"></div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const BACKGROUNDS = [
+  { id:'poor', emoji:'🥄', name:'흙수저 출신', desc:'가난했지만 서민의 마음을 안다', bonus:'클릭 수입 x3, 서민 지역 지지율 보너스',
+    eff:{ clickMult:3, populist:true } },
+  { id:'rich', emoji:'💎', name:'금수저 출신', desc:'부유한 집안의 든든한 후광', bonus:'시작 자금 10,000원 + 사업 수입 +30%',
+    eff:{ startMoney:10000, bizMult:1.3 } },
+  { id:'activist', emoji:'✊', name:'운동권 출신', desc:'거리에서 단련된 정의의 투사', bonus:'유명도 획득 x2',
+    eff:{ fameMult:2 } },
+  { id:'ceo', emoji:'💼', name:'기업가 출신', desc:'사업으로 잔뼈가 굵은 경영자', bonus:'사업체 비용 -20% + 시작 자금 3,000원',
+    eff:{ bizCostMult:0.8, startMoney:3000 } },
+];
+
+// 신분(rank) = 선거 단계와 1:1. 캐릭터 이모지도 변화
+const RANKS = [
+  { name:'일반시민',   emoji:'👤', minFame:0,        election:'구의원',          entryCost:800 },
+  { name:'동네유지',   emoji:'🧑', minFame:400,      election:'시장·군수·구청장', entryCost:6000 },
+  { name:'지역명사',   emoji:'🧑‍💼', minFame:4000,     election:'시·도의원',        entryCost:40000 },
+  { name:'지역대표',   emoji:'👨‍💼', minFame:40000,    election:'시·도지사',        entryCost:300000 },
+  { name:'전국스타',   emoji:'🌟', minFame:400000,   election:'국회의원',         entryCost:2500000 },
+  { name:'대권주자',   emoji:'👑', minFame:4000000,  election:'대통령',           entryCost:20000000 },
+];
+
+// 직책: 당선시 획득. 봉급(고정수입) + 정치력 생성. 지지율과 무관!
+const OFFICES = [
+  { name:'구의원',       emoji:'🪑', salary:8,      pp:0.3 },
+  { name:'구청장·시장',  emoji:'🏛️', salary:80,     pp:0.7 },
+  { name:'시·도의원',    emoji:'🏢', salary:800,    pp:1.5 },
+  { name:'시·도지사',    emoji:'🌆', salary:8000,   pp:3 },
+  { name:'국회의원',     emoji:'⚖️', salary:80000,  pp:6 },
+  { name:'대통령',       emoji:'👑', salary:800000, pp:15 },
+];
+
+// 사업체 (자동 수입). 마일스톤 배수로 퀀텀점프
+const BUSINESSES = [
+  { emoji:'🥤', name:'길거리 노점',  baseCost:15,           baseIncome:0.4,     fameGen:0 },
+  { emoji:'🏪', name:'편의점',      baseCost:130,          baseIncome:3,       fameGen:0 },
+  { emoji:'🍜', name:'분식집',      baseCost:1400,         baseIncome:22,      fameGen:0 },
+  { emoji:'☕', name:'카페 체인',    baseCost:15000,        baseIncome:160,     fameGen:0 },
+  { emoji:'💪', name:'헬스장',      baseCost:170000,       baseIncome:1300,    fameGen:0 },
+  { emoji:'🏢', name:'부동산 임대',  baseCost:2000000,      baseIncome:11000,   fameGen:0 },
+  { emoji:'📺', name:'방송국',      baseCost:25000000,     baseIncome:95000,   fameGen:0.4 },
+  { emoji:'🏭', name:'제조 대기업',  baseCost:320000000,    baseIncome:1100000, fameGen:0 },
+  { emoji:'💻', name:'IT 플랫폼',    baseCost:4500000000,   baseIncome:14000000,fameGen:1 },
+  { emoji:'🏙️', name:'재벌 그룹',    baseCost:65000000000,  baseIncome:190000000,fameGen:0 },
+];
+const BIZ_MILESTONES = [10, 25, 50, 100, 150, 200, 300];
+
+// 조직/인맥: 전체 수입 곱연산 (영구). 퀀텀점프 핵심
+const ORGS = [
+  { id:'o1', emoji:'👥', name:'지역 봉사모임',  cost:500,           mult:2,  minRank:0 },
+  { id:'o2', emoji:'📣', name:'팬클럽 창단',    cost:8000,          mult:2,  minRank:0 },
+  { id:'o3', emoji:'🤝', name:'향우회 네트워크', cost:120000,        mult:3,  minRank:1 },
+  { id:'o4', emoji:'🎤', name:'유튜브 채널',    cost:1800000,       mult:3,  minRank:2 },
+  { id:'o5', emoji:'📰', name:'언론사 인맥',    cost:30000000,      mult:4,  minRank:3 },
+  { id:'o6', emoji:'🏛️', name:'정당 핵심부',    cost:500000000,     mult:5,  minRank:4 },
+  { id:'o7', emoji:'💠', name:'재계 후원 연합', cost:9000000000,    mult:6,  minRank:4 },
+  { id:'o8', emoji:'🌐', name:'글로벌 네트워크', cost:150000000000,  mult:8,  minRank:5 },
+];
+
+// 정책: 정치력으로 구매. 강력한 영구 효과
+const POLICIES = [
+  { id:'p1', emoji:'📈', name:'경제 활성화', cost:8,   desc:'사업 수입 x2',     eff:{bizMult:2} },
+  { id:'p2', emoji:'🎓', name:'교육 개혁',   cost:12,  desc:'클릭 수입 x4',     eff:{clickMult:4} },
+  { id:'p3', emoji:'📡', name:'미디어 전략', cost:18,  desc:'유명도 획득 x3',   eff:{fameMult:3} },
+  { id:'p4', emoji:'❤️', name:'복지 확대',   cost:25,  desc:'선거 시작 지지율 +12%', eff:{supportBonus:12} },
+  { id:'p5', emoji:'💸', name:'감세 정책',   cost:40,  desc:'전체 수입 x2',     eff:{globalMult:2} },
+  { id:'p6', emoji:'🤝', name:'외교 강화',   cost:55,  desc:'정치력 생성 x2',   eff:{ppMult:2} },
+  { id:'p7', emoji:'🏗️', name:'국가 인프라', cost:90,  desc:'전체 수입 x3',     eff:{globalMult:3} },
+  { id:'p8', emoji:'🛡️', name:'위기 관리',   cost:130, desc:'스캔들 면역 + 전체 x2', eff:{globalMult:2, scandalImmune:true} },
+];
+
+// 홍보활동: 자금 → 유명도 (수입과 무관)
+const PR_ACTIONS = [
+  { name:'SNS 게시',   costMult:8,   fameMult:1,   minRank:0 },
+  { name:'지역 봉사',  costMult:40,  fameMult:6,   minRank:0 },
+  { name:'언론 인터뷰', costMult:200, fameMult:30,  minRank:1 },
+  { name:'TV 출연',    costMult:1200,fameMult:200, minRank:2 },
+];
+
+const REGIONS = [
+  [ {name:'우리 동네',baseSupport:24,rewardMult:1.0,desc:'내가 자란 동네',populist:true},
+    {name:'옆 동네',baseSupport:36,rewardMult:1.6,desc:'신흥 아파트촌'} ],
+  [ {name:'도봉구',baseSupport:24,rewardMult:1.0,desc:'서민 동네',populist:true},
+    {name:'마포구',baseSupport:34,rewardMult:1.5,desc:'젊은 층 많음'},
+    {name:'종로구',baseSupport:44,rewardMult:2.0,desc:'서울의 중심'},
+    {name:'강남구',baseSupport:54,rewardMult:3.0,desc:'부유층 거주'} ],
+  [ {name:'전라남도',baseSupport:27,rewardMult:1.0,desc:'농어촌',populist:true},
+    {name:'대전광역시',baseSupport:39,rewardMult:1.5,desc:'중부 거점'},
+    {name:'경기 분당',baseSupport:47,rewardMult:2.2,desc:'교육 신도시'},
+    {name:'서울 강남갑',baseSupport:57,rewardMult:3.5,desc:'부의 중심'} ],
+  [ {name:'제주도',baseSupport:27,rewardMult:1.0,desc:'관광 중심'},
+    {name:'광주광역시',baseSupport:32,rewardMult:1.3,desc:'호남 중심',populist:true},
+    {name:'인천광역시',baseSupport:41,rewardMult:2.0,desc:'국제도시'},
+    {name:'경기도',baseSupport:49,rewardMult:3.0,desc:'인구 1위'},
+    {name:'서울특별시',baseSupport:57,rewardMult:4.5,desc:'수도'} ],
+  [ {name:'광주 서구갑',baseSupport:25,rewardMult:1.0,desc:'호남 텃밭',populist:true},
+    {name:'부산 해운대',baseSupport:47,rewardMult:2.0,desc:'영남 신흥'},
+    {name:'서울 종로',baseSupport:52,rewardMult:2.8,desc:'정치 1번지'},
+    {name:'서울 강남갑',baseSupport:61,rewardMult:3.5,desc:'보수 본진'},
+    {name:'비례대표',baseSupport:47,rewardMult:2.5,desc:'정당 지지 기반'} ],
+  [ {name:'대한민국 대통령 선거',baseSupport:47,rewardMult:10,desc:'5,200만 국민의 선택'} ],
+];
+
+const CAMPAIGN_ACTIONS = [
+  { name:'거리 유세',     cost:0.04, support:4,  oppLoss:0,  desc:'직접 시민과 만남 (+4%)', risk:0 },
+  { name:'정책 발표회',   cost:0.08, support:7,  oppLoss:0,  desc:'명확한 비전 제시 (+7%)', risk:0 },
+  { name:'SNS 바이럴',    cost:0.12, support:10, oppLoss:0,  desc:'온라인 확산 (+10%)', risk:0 },
+  { name:'TV 광고',       cost:0.22, support:16, oppLoss:0,  desc:'대중 매체 (+16%)', risk:0 },
+  { name:'지역 밀착',     cost:0.06, support:5,  oppLoss:2,  desc:'(+5%, 상대 -2%)', risk:0 },
+  { name:'네거티브 공세', cost:0.15, support:0,  oppLoss:13, desc:'상대 비방 (상대 -13%)', risk:0.25 },
+  { name:'여론 공작',     cost:0.28, support:13, oppLoss:5,  desc:'(+13%, 상대 -5%)', risk:0.35 },
+];
+
+const DEBATE_QUESTIONS = [
+  { q:'현재 경제 위기의 해법은?', answers:[
+    {text:'균형 재정과 구조개혁의 병행',support:10},{text:'대규모 재정 투입 경기 부양',support:5},
+    {text:'기업 활성화로 일자리 창출',support:6},{text:'서민에게 현금을 직접 살포',support:-5}] },
+  { q:'청년 실업과 주거난 해결책은?', answers:[
+    {text:'주거·일자리·기회 3대 패키지',support:11},{text:'대규모 청년 임대주택',support:7},
+    {text:'청년 기본소득 도입',support:4},{text:'청년들이 더 노력해야',support:-15}] },
+  { q:'교육 정책의 방향은?', answers:[
+    {text:'공교육 정상화·사교육비 완화',support:9},{text:'맞춤형 다양성 교육',support:8},
+    {text:'자율·경쟁 교육 강화',support:4},{text:'입시제도 완전 폐지',support:-7}] },
+  { q:'외교 노선의 방향은?', answers:[
+    {text:'국익 중심 균형 실용 외교',support:10},{text:'한미동맹 강화',support:7},
+    {text:'한중일 협력 강화',support:5},{text:'강대국 사이 줄타기',support:-10}] },
+  { q:'복지 정책에 대한 생각은?', answers:[
+    {text:'재정 건전성과 복지의 균형',support:9},{text:'취약계층 선별 복지',support:7},
+    {text:'보편 복지 전면 확대',support:5},{text:'복지 예산 대폭 삭감',support:-12}] },
+  { q:'기후 위기 대응 방안은?', answers:[
+    {text:'재생에너지·원전의 합리적 조화',support:10},{text:'재생에너지 완전 전환',support:6},
+    {text:'기업 부담 없는 점진 전환',support:4},{text:'기후 문제는 무의미',support:-10}] },
+  { q:'부동산 시장 안정 방안은?', answers:[
+    {text:'공급 확대와 실수요자 보호',support:10},{text:'재건축 규제 완화',support:6},
+    {text:'강력한 대출 규제',support:4},{text:'정부가 집값 직접 통제',support:-10}] },
+  { q:'북핵과 한반도 안보 정책은?', answers:[
+    {text:'강한 안보와 열린 대화의 투트랙',support:11},{text:'국방력 대폭 강화',support:6},
+    {text:'햇볕정책 재개',support:5},{text:'즉시 평화협정 체결',support:-8}] },
+  { q:'노동 정책에 대한 입장은?', answers:[
+    {text:'대화와 타협의 상생 노사',support:9},{text:'근로자 권리 강화',support:5},
+    {text:'노동시장 유연화',support:4},{text:'노조 활동 전면 금지',support:-15}] },
+  { q:'의료 시스템 개혁은?', answers:[
+    {text:'공공의료 확대와 인력 충원',support:10},{text:'의대 정원 대폭 확대',support:6},
+    {text:'민간보험 시장 경쟁',support:2},{text:'의료 완전 민영화',support:-12}] },
+  { q:'저출산 문제 해결책은?', answers:[
+    {text:'주거·일자리·돌봄 종합 정책',support:11},{text:'육아휴직 의무화',support:8},
+    {text:'출산 장려금 확대',support:4},{text:'결혼하면 무조건 1억',support:-4}] },
+  { q:'소상공인 지원 방안은?', answers:[
+    {text:'수수료·임대료·디지털 종합 지원',support:9},{text:'저금리 정책자금 확대',support:6},
+    {text:'대형마트 영업 제한',support:3},{text:'시장 경쟁에 모두 맡김',support:-10}] },
+  { q:'AI 시대 대응 정책은?', answers:[
+    {text:'인재 양성·산업 지원·규제 균형',support:10},{text:'AI 기업 대규모 보조금',support:5},
+    {text:'AI 규제 강화 우선',support:3},{text:'알아서 발전하게 둔다',support:-8}] },
+  { q:'검찰 개혁의 방향은?', answers:[
+    {text:'권력 분산과 공정 수사 시스템',support:9},{text:'기능 유지+인사 독립',support:6},
+    {text:'수사권 대폭 축소',support:4},{text:'검찰 완전 해체',support:-8}] },
+  { q:'지방 균형발전 정책은?', answers:[
+    {text:'재정·권한·인재 종합 이양',support:9},{text:'수도권 규제 강화',support:5},
+    {text:'신도시 개발 분산',support:3},{text:'수도권 집중이 효율적',support:-10}] },
+  { q:'통일 정책의 방향은?', answers:[
+    {text:'단계적 평화 통일과 신뢰 구축',support:9},{text:'경제 협력 우선',support:7},
+    {text:'미래 세대 선택에 위임',support:4},{text:'무력 흡수 통일',support:-13}] },
+  { q:'병역 제도에 대한 견해는?', answers:[
+    {text:'처우 개선과 모병제 단계 검토',support:10},{text:'복무 기간 단축',support:5},
+    {text:'여성도 군 복무 의무화',support:-3},{text:'병역 면제 대폭 확대',support:-10}] },
+  { q:'조세 정책의 방향은?', answers:[
+    {text:'공정 과세와 중산층 부담 완화',support:10},{text:'부자 증세로 양극화 해소',support:5},
+    {text:'법인세 대폭 인하',support:4},{text:'소득세 완전 폐지',support:-10}] },
+  { q:'부정부패 척결 방안은?', answers:[
+    {text:'투명·처벌·신고자 보호 3축',support:11},{text:'공직자 재산 전면 공개',support:8},
+    {text:'고위직 비리 처벌 강화',support:7},{text:'걸리지만 않으면 된다',support:-20}] },
+  { q:'젠더 갈등 해소 방안은?', answers:[
+    {text:'구조적 차별 해소·사회적 대화',support:9},{text:'능력주의 평등 대우',support:5},
+    {text:'여성 권익 대폭 강화',support:4},{text:'특정 성별 우대',support:-8}] },
+];
+
+const ACHIEVEMENTS = [
+  { id:'click50',  emoji:'🤝', name:'악수의 달인', desc:'50번 클릭', check:g=>g.totalClicks>=50, reward:{clickAdd:3}, rewardText:'클릭 +3' },
+  { id:'biz1',     emoji:'🏪', name:'사장님 되다', desc:'사업체 첫 구매', check:g=>totalBiz(g)>=1, reward:{}, rewardText:'명예' },
+  { id:'golden5',  emoji:'🍀', name:'행운의 사나이', desc:'황금 유권자 5번', check:g=>g.goldenClicks>=5, reward:{clickAdd:10}, rewardText:'클릭 +10' },
+  { id:'fame1k',   emoji:'⭐', name:'유명 인사', desc:'유명도 1,000', check:g=>g.fame>=1000, reward:{}, rewardText:'명예' },
+  { id:'win1',     emoji:'🎖️', name:'정계 입문', desc:'첫 당선', check:g=>g.officesHeld.length>=1, reward:{}, rewardText:'명예' },
+  { id:'org3',     emoji:'🤝', name:'마당발', desc:'조직 3개 구매', check:g=>Object.keys(g.orgs).length>=3, reward:{}, rewardText:'명예' },
+  { id:'policy3',  emoji:'📜', name:'정책 통', desc:'정책 3개 시행', check:g=>Object.keys(g.policies).length>=3, reward:{}, rewardText:'명예' },
+  { id:'rich',     emoji:'💰', name:'억만장자', desc:'자금 1억 보유', check:g=>g.money>=1e8, reward:{}, rewardText:'명예' },
+  { id:'win3',     emoji:'🏛️', name:'베테랑', desc:'3회 당선', check:g=>g.officesHeld.length>=3, reward:{}, rewardText:'명예' },
+  { id:'biz100',   emoji:'🏙️', name:'재벌 총수', desc:'사업체 100개 보유', check:g=>totalBiz(g)>=100, reward:{}, rewardText:'명예' },
+  { id:'president',emoji:'👑', name:'대통령', desc:'대통령 당선', check:g=>g.currentOfficeIdx===5, reward:{}, rewardText:'엔딩' },
+];
+
+const SLOGANS = ['한 표 부탁드립니다!','열심히 하겠습니다!','여러분의 일꾼!','함께 잘 삽시다!','약속은 지킵니다!','국민이 먼저!','변화를 만들겠습니다!','믿어주십시오!'];
+
+const SAVE_KEY = 'daegwon_v1';
+
+// ============================================================
+// STATE
+// ============================================================
+function initState() {
+  return {
+    bg:null, name:'홍길동',
+    money:0, fame:0, politicalPower:0,
+    clickBase:1,
+    businesses:{}, orgs:{}, policies:{}, achievements:{},
+    electionStage:0, officesHeld:[], currentOfficeIdx:null,
+    legacyMult:1,
+    totalClicks:0, goldenClicks:0,
+    fameMilestones:0,
+    eventTimer:0,
+  };
+}
+let game = initState();
+let electionState = null;
+let combo = 0, comboTimer = 0;
+let buff = null; // {mult, until}
+let lastTick = Date.now();
+
+// ============================================================
+// SAVE / LOAD
+// ============================================================
+function saveGame(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(game)); }catch(e){} }
+function loadGame(){ try{ const s=localStorage.getItem(SAVE_KEY); if(s){ Object.assign(game, JSON.parse(s)); return true; } }catch(e){} return false; }
+
+// ============================================================
+// HELPERS
+// ============================================================
+function fmt(n){
+  n = Math.floor(n);
+  if(n>=1e16) return (n/1e16).toFixed(2).replace(/\.?0+$/,'')+'경';
+  if(n>=1e12) return (n/1e12).toFixed(2).replace(/\.?0+$/,'')+'조';
+  if(n>=1e8)  return (n/1e8).toFixed(2).replace(/\.?0+$/,'')+'억';
+  if(n>=1e4)  return (n/1e4).toFixed(1).replace(/\.?0+$/,'')+'만';
+  return n.toLocaleString();
+}
+function bg(){ return game.bg ? BACKGROUNDS.find(b=>b.id===game.bg) : null; }
+function bgEff(k, def){ const b=bg(); return b&&b.eff[k]!==undefined ? b.eff[k] : def; }
+
+function notify(msg, color){
+  color=color||'#4ade80';
+  const d=document.createElement('div'); d.className='notification'; d.style.borderLeftColor=color; d.innerHTML=msg;
+  document.getElementById('notifications').appendChild(d);
+  setTimeout(()=>d.remove(),3000);
+}
+function floatText(text, x, y, color){
+  color=color||'#4ade80';
+  const d=document.createElement('div'); d.className='float-text';
+  d.style.left=(x+(Math.random()-0.5)*40)+'px'; d.style.top=y+'px'; d.style.color=color; d.textContent=text;
+  document.body.appendChild(d); setTimeout(()=>d.remove(),1000);
+}
+
+function totalBiz(g){ let t=0; for(const k in g.businesses) t+=g.businesses[k]; return t; }
+
+// ============================================================
+// MULTIPLIERS (the quantum-jump engine)
+// ============================================================
+function fameMilestoneMult(){
+  // 유명도 10배수마다 전체 x1.5
+  let m=1, threshold=100;
+  let count=0;
+  while(game.fame>=threshold && count<12){ m*=1.5; threshold*=10; count++; }
+  return m;
+}
+function orgMult(){ let m=1; for(const id in game.orgs){ const o=ORGS.find(x=>x.id===id); if(o) m*=o.mult; } return m; }
+function policyEff(key, base){
+  let v=base;
+  for(const id in game.policies){ const p=POLICIES.find(x=>x.id===id); if(p&&p.eff[key]!==undefined){ if(key.endsWith('Mult')) v*=p.eff[key]; else v+=p.eff[key]; } }
+  return v;
+}
+function buffMult(){ return (buff && Date.now()<buff.until) ? buff.mult : 1; }
+
+function globalIncomeMult(){
+  return game.legacyMult * fameMilestoneMult() * orgMult() * policyEff('globalMult',1) * buffMult();
+}
+function bizTotalMult(){ return bgEff('bizMult',1) * policyEff('bizMult',1) * globalIncomeMult(); }
+function clickMultTotal(){ return bgEff('clickMult',1) * policyEff('clickMult',1) * comboMult() * globalIncomeMult(); }
+function fameGainMult(){ return bgEff('fameMult',1) * policyEff('fameMult',1); }
+function ppGainMult(){ return policyEff('ppMult',1); }
+function comboMult(){ return Math.min(5, 1 + combo*0.04); }
+
+function bizIncomePerUnit(idx){
+  const b=BUSINESSES[idx]; const units=game.businesses[idx]||0;
+  let mile=1; for(const m of BIZ_MILESTONES){ if(units>=m) mile*=2; }
+  return b.baseIncome * mile;
+}
+function bizIncomePerSec(){
+  let total=0;
+  for(let i=0;i<BUSINESSES.length;i++){ const u=game.businesses[i]||0; if(u>0) total+=u*bizIncomePerUnit(i); }
+  return total * bizTotalMult();
+}
+function salaryPerSec(){
+  if(game.currentOfficeIdx===null||game.currentOfficeIdx===undefined) return 0;
+  return OFFICES[game.currentOfficeIdx].salary * globalIncomeMult();
+}
+function incomePerSec(){ return bizIncomePerSec() + salaryPerSec(); }
+function famePerSec(){
+  let f=0; for(let i=0;i<BUSINESSES.length;i++){ const u=game.businesses[i]||0; if(u>0&&BUSINESSES[i].fameGen) f+=u*BUSINESSES[i].fameGen; }
+  return f * fameGainMult();
+}
+function ppPerSec(){
+  if(game.currentOfficeIdx===null||game.currentOfficeIdx===undefined) return 0;
+  return OFFICES[game.currentOfficeIdx].pp * ppGainMult();
+}
+function clickValue(){ return game.clickBase * clickMultTotal(); }
+
+function currentRankIdx(){
+  let r=0; for(let i=0;i<RANKS.length;i++){ if(game.fame>=RANKS[i].minFame) r=i; } return r;
+}
+
+// ============================================================
+// RENDER
+// ============================================================
+function updateStats(){
+  document.getElementById('sMoney').textContent = fmt(game.money);
+  document.getElementById('sFame').textContent = fmt(game.fame);
+  document.getElementById('sPower').textContent = fmt(game.politicalPower);
+  document.getElementById('sIncome').textContent = fmt(incomePerSec());
+  const gm = globalIncomeMult();
+  document.getElementById('sMult').textContent = 'x'+ (gm>=100?fmt(gm):gm.toFixed(1));
+  document.getElementById('sMultBreak').textContent =
+    '레거시x'+game.legacyMult+' · 조직x'+fmt(orgMult())+' · 유명x'+fameMilestoneMult().toFixed(1);
+  document.getElementById('clickVal').textContent = fmt(clickValue());
+
+  // combo
+  const cm=comboMult();
+  document.getElementById('comboLabel').textContent = combo>0 ? ('🔥 콤보 x'+cm.toFixed(2)+' ('+combo+')') : ' ';
+  document.getElementById('comboFill').style.width = Math.min(100,(comboTimer/1.5)*100)+'%';
+
+  // character / rank
+  const ri=currentRankIdx();
+  const av = game.currentOfficeIdx!==null&&game.currentOfficeIdx!==undefined ? OFFICES[game.currentOfficeIdx].emoji : RANKS[ri].emoji;
+  document.getElementById('character').textContent = av;
+  document.getElementById('hdrAvatar').textContent = av;
+  document.getElementById('hdrRank').textContent =
+    (game.currentOfficeIdx!==null&&game.currentOfficeIdx!==undefined ? '현직 '+OFFICES[game.currentOfficeIdx].name+' · ' : '') + RANKS[ri].name;
+
+  updateButtons();
+  updateElectionCta();
+}
+
+function updateButtons(){
+  document.querySelectorAll('[data-cost]').forEach(btn=>{
+    const cost=parseFloat(btn.dataset.cost);
+    const cur = btn.dataset.cur==='pp' ? game.politicalPower : game.money;
+    const dis = cur<cost;
+    if(btn.disabled!==dis) btn.disabled=dis;
+  });
+}
+
+function updateElectionCta(){
+  const btn=document.getElementById('electionBtn'); const req=document.getElementById('electionReq');
+  const stage=game.electionStage;
+  if(stage>=RANKS.length){
+    btn.disabled=true; btn.textContent='👑 대통령 달성 — 게임 클리어';
+    req.textContent='모든 선거를 완주했습니다!'; return;
+  }
+  const rk=RANKS[stage];
+  const fameOk=game.fame>=rk.minFame, moneyOk=game.money>=rk.entryCost;
+  btn.disabled=!(fameOk&&moneyOk);
+  btn.textContent='🗳️ ['+(stage+1)+'단계] '+rk.election+' 출마';
+  req.innerHTML='필요 유명도 '+fmt(rk.minFame)+' '+(fameOk?'✅':'❌')+' · 출마비 '+fmt(rk.entryCost)+'원 '+(moneyOk?'✅':'❌')+
+    '<br>승리 시 → <b style="color:#f472b6;">전체 수입 x2 (레거시)</b> + 직책 + 다음 단계 해금';
+}
+
+function fullRender(){
+  renderPR(); renderBiz(); renderOrg(); renderPolicy(); renderAch();
+  document.getElementById('hdrName').textContent=game.name;
+  updateStats();
+}
+
+function renderPR(){
+  const ri=currentRankIdx();
+  let html='';
+  PR_ACTIONS.forEach((p,i)=>{
+    const unlocked = ri>=p.minRank;
+    const base=Math.max(20, game.fame*0.5+20);
+    const cost=Math.floor(base*p.costMult);
+    const gain=Math.floor((5+game.fame*0.03)*p.fameMult*fameGainMult());
+    html+='<button class="pr-btn" '+(unlocked?'':'disabled')+' data-prcost="'+cost+'" onclick="doPR('+i+')">'+
+      '<div class="pr-name">'+p.name+(unlocked?'':' 🔒')+'</div>'+
+      '<div class="pr-cost">💰'+fmt(cost)+'</div>'+
+      '<div class="pr-gain">⭐+'+fmt(gain)+'</div></button>';
+  });
+  document.getElementById('prList').innerHTML=html;
+}
+
+function renderBiz(){
+  let html='';
+  BUSINESSES.forEach((b,i)=>{
+    const units=game.businesses[i]||0;
+    const ri=currentRankIdx();
+    // 점진적 해금: 직전 사업체를 어느정도 사야 다음 게 의미
+    const cost=Math.floor(b.baseCost*Math.pow(1.09,units)*bgEff('bizCostMult',1));
+    const inc=bizIncomePerUnit(i)*bizTotalMult();
+    // next milestone
+    let nextMile=null; for(const m of BIZ_MILESTONES){ if(units<m){ nextMile=m; break; } }
+    const mileProg = nextMile ? (units/nextMile*100) : 100;
+    const fameTag = b.fameGen ? ' · ⭐+'+(b.fameGen)+'/개' : '';
+    html+='<div class="item '+(units>0?'owned':'')+'">'+
+      '<div class="icon">'+b.emoji+'</div>'+
+      '<div class="info">'+
+        '<div class="iname">'+b.name+' '+(units>0?'<span class="level-badge">'+units+'개</span>':'')+'</div>'+
+        '<div class="imeta">개당 '+fmt(bizIncomePerUnit(i)*bizTotalMult())+'원/초'+fameTag+'</div>'+
+        '<div class="icost">'+fmt(cost)+'원'+(nextMile?(' · 다음 x2까지 '+(nextMile-units)+'개'):' · MAX')+'</div>'+
+        '<div class="milestone-bar"><div class="milestone-fill" style="width:'+mileProg+'%"></div></div>'+
+      '</div>'+
+      '<button data-cost="'+cost+'" data-cur="money" onclick="buyBiz('+i+')">구매</button>'+
+    '</div>';
+  });
+  document.getElementById('bizList').innerHTML=html;
+}
+
+function renderOrg(){
+  const ri=currentRankIdx();
+  let html='';
+  ORGS.forEach(o=>{
+    const owned=!!game.orgs[o.id];
+    const locked=ri<o.minRank && !owned;
+    html+='<div class="item '+(owned?'owned':'')+' '+(locked?'locked':'')+'">'+
+      '<div class="icon">'+o.emoji+'</div>'+
+      '<div class="info">'+
+        '<div class="iname">'+o.name+(locked?' 🔒':'')+'</div>'+
+        '<div class="imeta" style="color:#f472b6;">전체 수입 x'+o.mult+'</div>'+
+        '<div class="icost">'+(owned?'<span style="color:#4ade80;">보유 중</span>':fmt(o.cost)+'원'+(locked?' · '+RANKS[o.minRank].name+' 필요':''))+'</div>'+
+      '</div>'+
+      (owned?'<button disabled>완료</button>':'<button data-cost="'+(locked?9e99:o.cost)+'" data-cur="money" onclick="buyOrg(\''+o.id+'\')">구매</button>')+
+    '</div>';
+  });
+  document.getElementById('orgList').innerHTML=html;
+}
+
+function renderPolicy(){
+  const hasOffice = game.officesHeld.length>0;
+  let html='';
+  if(!hasOffice){
+    html='<div class="item" style="justify-content:center; color:#94a3b8;">선거에 당선되어 직책을 얻으면 정책을 시행할 수 있습니다.</div>';
+  }
+  POLICIES.forEach(p=>{
+    const owned=!!game.policies[p.id];
+    html+='<div class="item '+(owned?'owned':'')+'">'+
+      '<div class="icon">'+p.emoji+'</div>'+
+      '<div class="info">'+
+        '<div class="iname">'+p.name+'</div>'+
+        '<div class="imeta" style="color:#c084fc;">'+p.desc+'</div>'+
+        '<div class="icost">🏛️ 정치력 '+p.cost+'</div>'+
+      '</div>'+
+      (owned?'<button disabled>시행됨</button>':'<button data-cost="'+p.cost+'" data-cur="pp" '+(hasOffice?'':'disabled')+' onclick="buyPolicy(\''+p.id+'\')">시행</button>')+
+    '</div>';
+  });
+  document.getElementById('policyList').innerHTML=html;
+}
+
+function renderAch(){
+  let done=0;
+  let html='';
+  ACHIEVEMENTS.forEach(a=>{
+    const got=!!game.achievements[a.id];
+    if(got) done++;
+    html+='<div class="ach-item '+(got?'done':'')+'">'+
+      '<div class="ach-icon">'+a.emoji+'</div>'+
+      '<div><div class="ach-name">'+a.name+'</div><div class="ach-desc">'+a.desc+' · 보상: '+a.rewardText+'</div></div>'+
+      '<div class="ach-status">'+(got?'✅':'🔒')+'</div>'+
+    '</div>';
+  });
+  document.getElementById('achList').innerHTML=html;
+  // badge
+  const tab=document.querySelector('.tab[data-tab="ach"]');
+  if(tab) tab.innerHTML='🏆 업적 <span class="badge">'+done+'/'+ACHIEVEMENTS.length+'</span>';
+}
+
+// ============================================================
+// ACTIONS
+// ============================================================
+function doClick(e){
+  combo++; comboTimer=1.5;
+  const v=clickValue();
+  game.money+=v; game.totalClicks++;
+  const ch=document.getElementById('character'); ch.classList.remove('pop'); void ch.offsetWidth; ch.classList.add('pop');
+  const x=e.clientX||(window.innerWidth*0.2), y=e.clientY||200;
+  floatText('+'+fmt(v)+'원', x, y, '#4ade80');
+  if(Math.random()<0.18) showSpeech();
+  updateStats();
+}
+function showSpeech(){
+  const s=document.getElementById('speech');
+  s.textContent=SLOGANS[Math.floor(Math.random()*SLOGANS.length)];
+  s.classList.add('show');
+  clearTimeout(showSpeech._t); showSpeech._t=setTimeout(()=>s.classList.remove('show'),1200);
+}
+
+function doPR(i){
+  const p=PR_ACTIONS[i]; const ri=currentRankIdx(); if(ri<p.minRank) return;
+  const base=Math.max(20, game.fame*0.5+20);
+  const cost=Math.floor(base*p.costMult);
+  if(game.money<cost){ notify('자금 부족!', '#ef4444'); return; }
+  const gain=Math.floor((5+game.fame*0.03)*p.fameMult*fameGainMult());
+  game.money-=cost; addFame(gain);
+  floatText('+'+fmt(gain)+' 유명도', window.innerWidth*0.2, 300, '#fbbf24');
+  renderPR(); updateStats(); saveGame();
+}
+function addFame(amount){
+  const before=currentRankIdx(); const beforeMile=fameMilestoneMult();
+  game.fame+=amount;
+  const after=currentRankIdx();
+  if(after>before) notify('🎉 신분 상승: <b>'+RANKS[after].name+'</b>!', '#fbbf24');
+  if(fameMilestoneMult()>beforeMile) notify('🚀 유명도 마일스톤! 전체 수입 배수 증가!', '#f472b6');
+}
+
+function buyBiz(i){
+  const b=BUSINESSES[i]; const units=game.businesses[i]||0;
+  const cost=Math.floor(b.baseCost*Math.pow(1.09,units)*bgEff('bizCostMult',1));
+  if(game.money<cost) return;
+  const beforeMileCount = BIZ_MILESTONES.filter(m=>units>=m).length;
+  game.money-=cost; game.businesses[i]=units+1;
+  const afterMileCount = BIZ_MILESTONES.filter(m=>(units+1)>=m).length;
+  if(afterMileCount>beforeMileCount){ notify('💥 '+b.name+' 마일스톤! 수입 <b>x2</b>!', '#f472b6'); }
+  checkAch(); renderBiz(); updateStats(); saveGame();
+}
+function buyOrg(id){
+  const o=ORGS.find(x=>x.id===id); if(!o||game.orgs[id]) return;
+  if(currentRankIdx()<o.minRank){ notify(RANKS[o.minRank].name+' 신분이 필요합니다.', '#ef4444'); return; }
+  if(game.money<o.cost) return;
+  game.money-=o.cost; game.orgs[id]=true;
+  notify('🚀 '+o.name+' 합류! 전체 수입 <b>x'+o.mult+'</b>!', '#f472b6');
+  checkAch(); renderOrg(); updateStats(); saveGame();
+}
+function buyPolicy(id){
+  const p=POLICIES.find(x=>x.id===id); if(!p||game.policies[id]) return;
+  if(game.officesHeld.length===0){ notify('직책이 있어야 정책을 시행할 수 있습니다.', '#ef4444'); return; }
+  if(game.politicalPower<p.cost) return;
+  game.politicalPower-=p.cost; game.policies[id]=true;
+  notify('📜 정책 시행: <b>'+p.name+'</b> — '+p.desc, '#c084fc');
+  checkAch(); renderPolicy(); updateStats(); saveGame();
+}
+
+function checkAch(){
+  ACHIEVEMENTS.forEach(a=>{
+    if(!game.achievements[a.id] && a.check(game)){
+      game.achievements[a.id]=true;
+      if(a.reward&&a.reward.clickAdd) game.clickBase+=a.reward.clickAdd;
+      notify('🏆 업적 달성: <b>'+a.name+'</b> ('+a.rewardText+')', '#ffd700');
+      renderAch();
+    }
+  });
+}
+
+// ============================================================
+// GOLDEN VOTER (Cookie-Clicker style jackpot)
+// ============================================================
+function spawnGolden(){
+  if(document.querySelector('.golden-voter')) return;
+  const el=document.createElement('div'); el.className='golden-voter'; el.textContent='🌟';
+  const dur=8+Math.random()*3;
+  el.style.top=(15+Math.random()*60)+'%'; el.style.left='-70px'; el.style.transitionDuration=dur+'s';
+  document.body.appendChild(el);
+  requestAnimationFrame(()=>{ el.style.left='110%'; });
+  el.addEventListener('click', function(){
+    game.goldenClicks++;
+    const roll=Math.random();
+    if(roll<0.45){
+      const amt=Math.max(50, incomePerSec()*40 + clickValue()*30);
+      game.money+=amt; floatText('💰 +'+fmt(amt)+'원!', el.getBoundingClientRect().left, el.getBoundingClientRect().top, '#ffd700');
+      notify('🌟 황금 유권자! 자금 대박 +'+fmt(amt)+'원!', '#ffd700');
+    } else if(roll<0.8){
+      buff={mult:7, until:Date.now()+18000};
+      showBuffBanner();
+      notify('🌟 황금 유권자! <b>18초간 전체 수입 x7!</b>', '#f59e0b');
+    } else {
+      const f=Math.max(20, game.fame*0.15+30);
+      addFame(f); notify('🌟 황금 유권자! 유명도 +'+fmt(f)+'!', '#fbbf24');
+    }
+    checkAch(); updateStats();
+    el.remove();
+  });
+  setTimeout(()=>{ if(el.parentNode) el.remove(); }, dur*1000+200);
+}
+function showBuffBanner(){
+  const b=document.getElementById('buffBanner'); b.style.display='block';
+}
+function hideBuffBannerIfDone(){
+  const b=document.getElementById('buffBanner');
+  if(buff && Date.now()<buff.until){
+    b.style.display='block';
+    b.textContent='🔥 수입 폭발 x'+buff.mult+' — '+Math.ceil((buff.until-Date.now())/1000)+'초';
+  } else { b.style.display='none'; buff=null; }
+}
+
+// ============================================================
+// RANDOM EVENTS (Reigns style)
+// ============================================================
+const EVENTS = [
+  { title:'🔥 스캔들 의혹', desc:'언론이 당신의 과거 의혹을 제기했습니다. 어떻게 대응하시겠습니까?',
+    choices:[
+      { text:'정면 돌파한다 (유명도 -15%)', run:()=>{ if(scandalImmune()){notify('🛡️ 위기관리 정책으로 무효화!','#4ade80');return;} game.fame*=0.85; notify('의혹을 정면 돌파했습니다.','#94a3b8'); } },
+      { text:'언론에 해명자료 배포 (자금 차감)', run:()=>{ const c=Math.max(100,incomePerSec()*30); game.money=Math.max(0,game.money-c); notify('해명자료로 진화했습니다. (-'+fmt(c)+'원)','#94a3b8'); } },
+    ]},
+  { title:'💰 익명의 후원', desc:'한 지지자가 거액의 후원금을 보내왔습니다!',
+    choices:[
+      { text:'감사히 받는다 (자금 +초당수입x80)', run:()=>{ const a=Math.max(200,incomePerSec()*80+clickValue()*50); game.money+=a; notify('후원금 +'+fmt(a)+'원!','#4ade80'); } },
+      { text:'투명하게 신고하고 받는다 (자금 +40배, 유명도↑)', run:()=>{ const a=Math.max(100,incomePerSec()*40); game.money+=a; addFame(game.fame*0.05+20); notify('투명한 처리로 신뢰 상승!','#fbbf24'); } },
+    ]},
+  { title:'📺 방송 출연 제의', desc:'인기 시사 프로그램에서 출연을 제의했습니다.',
+    choices:[
+      { text:'출연한다 (유명도 대폭 +)', run:()=>{ const f=game.fame*0.12+50; addFame(f); notify('방송 출연 성공! 유명도 +'+fmt(f),'#fbbf24'); } },
+      { text:'정중히 거절 (안전)', run:()=>{ notify('내실을 다지기로 했습니다.','#94a3b8'); } },
+    ]},
+  { title:'🏗️ 지역 개발 기회', desc:'지역 개발 사업에 투자할 기회가 생겼습니다.',
+    choices:[
+      { text:'과감히 투자 (자금 절반 → 성공시 3배)', run:()=>{ const inv=game.money*0.5; game.money-=inv; if(Math.random()<0.6){ game.money+=inv*3; notify('투자 대성공! +'+fmt(inv*3)+'원','#4ade80'); } else { notify('투자 실패... 손실을 봤습니다.','#ef4444'); } } },
+      { text:'신중하게 패스', run:()=>{ notify('안전하게 넘어갔습니다.','#94a3b8'); } },
+    ]},
+  { title:'🎉 지지자 결집', desc:'당신의 열성 지지자들이 자발적으로 모였습니다!',
+    choices:[
+      { text:'함께 한다', run:()=>{ buff={mult:4,until:Date.now()+15000}; showBuffBanner(); addFame(game.fame*0.04+10); notify('지지자 결집! 15초간 수입 x4!','#f59e0b'); } },
+    ]},
+];
+function scandalImmune(){ for(const id in game.policies){ const p=POLICIES.find(x=>x.id===id); if(p&&p.eff.scandalImmune) return true; } return false; }
+
+function triggerEvent(){
+  if(!document.getElementById('modal').classList.contains('hidden')) return; // 다른 모달 중이면 스킵
+  const ev=EVENTS[Math.floor(Math.random()*EVENTS.length)];
+  let html='<h2>'+ev.title+'</h2><div class="story-box"><div class="narrator">▶ 상황 발생</div>'+ev.desc+'</div>';
+  ev.choices.forEach((c,i)=>{ html+='<button class="action-btn" onclick="resolveEvent('+i+')"><div class="at">'+c.text+'</div></button>'; });
+  window._curEvent=ev;
+  showModal(html);
+}
+function resolveEvent(i){
+  const ev=window._curEvent; if(!ev) { closeModal(); return; }
+  ev.choices[i].run(); window._curEvent=null;
+  closeModal(); checkAch(); updateStats(); saveGame();
+}
+
+// ============================================================
+// ELECTION
+// ============================================================
+function startElection(){
+  const stage=game.electionStage;
+  if(stage>=RANKS.length){ notify('이미 모든 선거를 완주했습니다!','#fbbf24'); return; }
+  const rk=RANKS[stage];
+  if(game.fame<rk.minFame){ notify('유명도 부족! '+RANKS[stage].name+' 신분 필요','#ef4444'); return; }
+  if(game.money<rk.entryCost){ notify('출마 비용 부족!','#ef4444'); return; }
+  showElectionStory();
+}
+
+function showElectionStory(){
+  const stage=game.electionStage; const rk=RANKS[stage];
+  const stories=[
+    '동네 사람들이 당신의 이름을 알기 시작했습니다. 첫 도전, '+rk.election+' 선거에 출마합니다.',
+    '구청장 자리가 비었습니다. 더 큰 무대, '+rk.election+'에 도전할 때입니다.',
+    '광역 정치의 문이 열렸습니다. '+rk.election+'으로 영향력을 넓힐 기회입니다.',
+    '이제 한 지역을 통째로 책임지는 '+rk.election+'에 도전합니다. 부담도 크지만 보상도 큽니다.',
+    '여의도가 당신을 부릅니다. '+rk.election+' 배지를 향한 치열한 승부가 시작됩니다.',
+    '마침내 대권에 도전합니다. 5,200만 국민 앞에서 펼치는 마지막 승부, '+rk.election+' 선거입니다.',
+  ];
+  let html='<h2>['+(stage+1)+'단계] '+rk.election+' 도전</h2>'+
+    '<div class="story-box"><div class="narrator">▶ STORY</div>'+stories[stage]+'</div>'+
+    '<div class="modal-actions"><button class="btn-secondary" onclick="closeModal()">취소</button>'+
+    '<button class="btn-primary" onclick="showRegions()">출마 지역 선택 →</button></div>';
+  showModal(html);
+}
+
+function startSupport(region){
+  // 시작 지지율: 유명도 기반 + 배경/정책 보너스 (수입과 무관!)
+  const rk=RANKS[game.electionStage];
+  const fameRatio=Math.min(1, game.fame/Math.max(rk.minFame*3,1000));
+  let s=18+fameRatio*22;
+  s+=policyEff('supportBonus',0);
+  if(region.populist && bgEff('populist',false)) s+=10;
+  return Math.min(72, s);
+}
+function winRate(region){
+  const p=startSupport(region), o=region.baseSupport;
+  return Math.round(p/(p+o)*100);
+}
+
+function showRegions(){
+  const stage=game.electionStage; const rk=RANKS[stage]; const regs=REGIONS[stage];
+  let html='<h2>['+(stage+1)+'단계] '+rk.election+' — 지역 선택</h2>'+
+    '<p style="text-align:center;color:#94a3b8;margin-bottom:14px;">출마비 <b style="color:#fbbf24;">'+fmt(rk.entryCost)+'원</b> · 지역마다 난이도·보상이 다릅니다</p><div class="region-grid">';
+  regs.forEach((r,i)=>{
+    const wr=winRate(r);
+    let diff,dc;
+    if(r.baseSupport>=54){diff='매우 어려움';dc='#ef4444';}
+    else if(r.baseSupport>=44){diff='어려움';dc='#f59e0b';}
+    else if(r.baseSupport>=34){diff='보통';dc='#fbbf24';}
+    else {diff='쉬움';dc='#4ade80';}
+    const wc=wr>=60?'high':wr>=40?'mid':'low';
+    const popTag = r.populist&&bgEff('populist',false) ? ' <span style="color:#4ade80;">(서민 보너스!)</span>' : '';
+    html+='<div class="region-card" onclick="pickRegion('+i+')">'+
+      '<div class="rname">'+r.name+'</div>'+
+      '<div class="rinfo">'+r.desc+popTag+'</div>'+
+      '<div class="rinfo">난이도: <b style="color:'+dc+'">'+diff+'</b></div>'+
+      '<div class="rinfo">상대 기본 지지율: '+r.baseSupport+'%</div>'+
+      '<div class="rrew">보상 배율 x'+r.rewardMult+'</div>'+
+      '<div class="wrate '+wc+'">예상 승률 '+wr+'%</div></div>';
+  });
+  html+='</div><div class="modal-actions"><button class="btn-secondary" onclick="closeModal()">취소</button></div>';
+  showModal(html);
+}
+
+function pickRegion(idx){
+  const stage=game.electionStage; const rk=RANKS[stage]; const region=REGIONS[stage][idx];
+  if(game.money<rk.entryCost) return;
+  game.money-=rk.entryCost;
+  electionState={ region, stage, turn:1, maxTurns:5,
+    me:startSupport(region), op:region.baseSupport,
+    budget:Math.floor(rk.entryCost*0.7), acts:0, maxActs:2 };
+  saveGame(); updateStats(); showCampaign();
+}
+
+function showCampaign(){
+  const e=electionState; const tot=e.me+e.op;
+  const mp=e.me/tot*100, op=e.op/tot*100;
+  let html='<h2>'+e.region.name+' — 선거 운동</h2>'+
+    '<div class="turn-info"><b>턴 '+e.turn+'/'+e.maxTurns+'</b> · 남은 행동 <b>'+(e.maxActs-e.acts)+'/'+e.maxActs+'</b> · 운동자금 <b style="color:#fbbf24;">'+fmt(e.budget)+'원</b></div>'+
+    poll(mp,op,'나 ('+RANKS[e.stage].name+')','상대 후보')+
+    '<h3>캠페인 활동</h3>';
+  CAMPAIGN_ACTIONS.forEach((a,i)=>{
+    const cost=Math.floor(e.budget*a.cost);
+    const can=e.budget>=cost&&e.acts<e.maxActs;
+    const risk=a.risk>0?' <span style="color:#ef4444;font-size:0.76rem;">[리스크 '+Math.round(a.risk*100)+'%]</span>':'';
+    html+='<button class="action-btn" '+(can?'':'disabled')+' onclick="campAct('+i+')">'+
+      '<div class="at">'+a.name+' <span style="color:#fbbf24;">('+fmt(cost)+'원)</span>'+risk+'</div>'+
+      '<div class="ad">'+a.desc+'</div></button>';
+  });
+  html+='<div class="modal-actions"><button class="btn-secondary" onclick="surrender()">기권</button>'+
+    '<button class="btn-primary" onclick="nextTurn()">'+(e.turn>=e.maxTurns?'최종 토론 →':'다음 턴 →')+'</button></div>';
+  showModal(html);
+}
+function poll(mp,op,mn,on){
+  return '<div class="poll"><div class="poll-side me"><div class="cname">'+mn+'</div><div class="pct">'+mp.toFixed(1)+'%</div>'+
+    '<div class="pbar"><div class="pbar-fill me" style="width:'+mp+'%"></div></div></div>'+
+    '<div class="poll-side op"><div class="cname">'+on+'</div><div class="pct">'+op.toFixed(1)+'%</div>'+
+    '<div class="pbar"><div class="pbar-fill op" style="width:'+op+'%"></div></div></div></div>';
+}
+function campAct(i){
+  const e=electionState; const a=CAMPAIGN_ACTIONS[i];
+  const cost=Math.floor(e.budget*a.cost);
+  if(e.budget<cost){ notify('자금 부족!','#ef4444'); return; }
+  if(e.acts>=e.maxActs){ notify('이번 턴 행동을 다 썼습니다.','#ef4444'); return; }
+  e.budget-=cost; e.acts++;
+  if(a.risk>0&&Math.random()<a.risk){ e.me=Math.max(5,e.me-8); notify(a.name+' 역풍! -8%','#ef4444'); }
+  else { if(a.support)e.me+=a.support; if(a.oppLoss)e.op=Math.max(5,e.op-a.oppLoss); notify(a.name+' 성공!'+(a.support?' +'+a.support+'%':''),'#4ade80'); }
+  e.me=Math.min(95,Math.max(5,e.me)); e.op=Math.min(95,Math.max(5,e.op));
+  showCampaign();
+}
+function nextTurn(){
+  const e=electionState; e.turn++; e.acts=0;
+  if(e.turn>e.maxTurns){ startDebate(); }
+  else { e.op=Math.max(5,Math.min(95,e.op+(Math.random()-0.5)*4)); showCampaign(); }
+}
+function startDebate(){
+  electionState.dRound=0;
+  electionState.dQs=[].concat(DEBATE_QUESTIONS).sort(()=>Math.random()-0.5).slice(0,4);
+  showDebate();
+}
+function showDebate(){
+  const e=electionState;
+  if(e.dRound>=e.dQs.length){ showResult(); return; }
+  const q=e.dQs[e.dRound]; const tot=e.me+e.op;
+  let html='<h2>🎙️ 최종 TV 토론 ('+(e.dRound+1)+'/'+e.dQs.length+')</h2>'+
+    poll(e.me/tot*100,e.op/tot*100,'나','상대')+
+    '<div class="debate-q"><div class="mod">▶ 사회자 질문</div><div class="qt">'+q.q+'</div></div>'+
+    '<p style="color:#94a3b8;margin-bottom:9px;">⚠️ 매력적으로 보이는 답이 함정일 수 있습니다. 신중히!</p>';
+  q.answers.forEach((a,i)=>{ html+='<button class="action-btn" onclick="answer('+i+')"><div>'+a.text+'</div></button>'; });
+  showModal(html);
+}
+function answer(i){
+  const e=electionState; const a=e.dQs[e.dRound].answers[i];
+  e.me=Math.min(95,Math.max(5,e.me+a.support));
+  if(a.support>0) notify('좋은 답변! +'+a.support+'%','#4ade80');
+  else notify('실언! '+a.support+'%','#ef4444');
+  e.dRound++; setTimeout(showDebate,500);
+}
+function surrender(){
+  if(!confirm('정말 기권하시겠습니까? 출마 비용은 환불되지 않습니다.')) return;
+  electionState=null; closeModal(); notify('기권했습니다.','#ef4444');
+}
+
+function showResult(){
+  const e=electionState; const rk=RANKS[e.stage];
+  const rng=(Math.random()-0.5)*10;
+  const fp=Math.max(5,Math.min(95,e.me+rng)), fo=Math.max(5,Math.min(95,e.op-rng/2));
+  const tot=fp+fo; const mp=fp/tot*100, op=fo/tot*100; const won=mp>op;
+
+  let html='<h2>'+(won?'🎊 당선!':'😢 낙선')+'</h2>'+poll(mp,op,'나','상대');
+
+  if(won){
+    const baseF=Math.max(300,rk.minFame);
+    const fameR=Math.floor(baseF*4*e.region.rewardMult);
+    const moneyR=Math.floor(rk.entryCost*e.region.rewardMult*0.8);
+    game.money+=moneyR; addFame(fameR); game.electionsWon=(game.electionsWon||0)+1;
+
+    // === 퀀텀점프: 레거시 x2 ===
+    game.legacyMult*=2;
+
+    html+='<div class="result-box win"><h3>📜 당선 보상</h3>'+
+      '<div>· 유명도 +<b style="color:#fbbf24;">'+fmt(fameR)+'</b></div>'+
+      '<div>· 자금 +<b style="color:#4ade80;">'+fmt(moneyR)+'원</b></div></div>';
+
+    html+='<div class="result-box jump"><h3 style="color:#f472b6;">🚀 퀀텀 점프!</h3>'+
+      '<div style="font-size:1.05rem;">정치적 위상이 폭발했습니다 — <b style="color:#f472b6;">전체 수입 영구 x2</b></div>'+
+      '<div style="color:#cbd5e1;font-size:0.85rem;margin-top:4px;">누적 레거시 배수: x'+game.legacyMult+'</div></div>';
+
+    // 직책 획득
+    const oi=e.stage; game.currentOfficeIdx=oi;
+    if(game.officesHeld.indexOf(oi)===-1) game.officesHeld.push(oi);
+    const off=OFFICES[oi];
+    html+='<div class="result-box"><h3 style="color:#c084fc;">🏛️ '+off.name+' 취임</h3>'+
+      '<div>· 봉급 +'+fmt(off.salary)+'원/초 (배수 적용)</div>'+
+      '<div>· 정치력 +'+off.pp+'/초 → <b>정책 시행 가능!</b></div></div>';
+
+    game.electionStage=e.stage+1;
+
+    if(rk.election==='대통령'){
+      html+='<div class="result-box president"><h2>👑 대한민국 대통령 당선 👑</h2>'+
+        '<p style="font-size:1.05rem;margin:8px 0;">일반시민에서 시작해 마침내 청와대에 입성했습니다!</p>'+
+        '<p style="font-size:0.9rem;">총 '+(game.electionsWon)+'번의 선거 승리 · 레거시 배수 x'+game.legacyMult+'</p>'+
+        '<p style="font-size:0.9rem;margin-top:6px;">위대한 여정을 완성했습니다. 🎉</p></div>';
+    } else {
+      const nx=RANKS[game.electionStage];
+      html+='<div class="result-box" style="border-color:rgba(255,215,0,0.4);"><h3 style="color:#ffd700;">🔓 다음 단계 해금</h3>'+
+        '<div>다음 도전: <b>'+nx.election+'</b> (필요 유명도 '+fmt(nx.minFame)+')</div></div>';
+    }
+    checkAch();
+  } else {
+    const cons=Math.floor(Math.max(300,rk.minFame)*0.25); addFame(cons);
+    html+='<div class="result-box lose"><h3>다음 기회에...</h3>'+
+      '<div>경험치를 얻었습니다. 유명도 +'+fmt(cons)+'</div>'+
+      '<div style="color:#94a3b8;font-size:0.85rem;margin-top:6px;">같은 선거에 재도전 가능합니다. 사업·조직·정책으로 더 강해진 뒤 다시 도전하세요.</div></div>';
+  }
+  html+='<div class="modal-actions"><button class="btn-primary" onclick="endElection()">확인</button></div>';
+  electionState=null; saveGame(); showModal(html);
+}
+function endElection(){ closeModal(); fullRender(); }
+
+// ============================================================
+// MODAL / UI
+// ============================================================
+function showModal(html){ document.getElementById('modalContent').innerHTML=html; document.getElementById('modal').classList.remove('hidden'); }
+function closeModal(){ document.getElementById('modal').classList.add('hidden'); }
+
+function switchTab(t){
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active', x.dataset.tab===t));
+  document.querySelectorAll('.tab-content').forEach(x=>x.classList.toggle('active', x.id==='tab-'+t));
+}
+
+function showBackgroundSelect(){
+  let html='<h2>당신의 출신을 선택하세요</h2>'+
+    '<div class="story-box"><div class="narrator">▶ 프롤로그</div>'+
+    '평범한 당신이 정치에 뜻을 품었습니다. 일반시민에서 시작해 6단계의 선거를 거쳐 <b>대통령</b>이 되는 것이 목표입니다.<br>'+
+    '출신에 따라 시작 보너스가 달라집니다.</div><div class="bg-grid">';
+  BACKGROUNDS.forEach(b=>{
+    html+='<div class="bg-card" onclick="chooseBg(\''+b.id+'\')">'+
+      '<div class="bg-emoji">'+b.emoji+'</div><div class="bg-name">'+b.name+'</div>'+
+      '<div class="bg-desc">'+b.desc+'</div><div class="bg-bonus">🎁 '+b.bonus+'</div></div>';
+  });
+  html+='</div>';
+  showModal(html);
+}
+function chooseBg(id){
+  game.bg=id; const b=BACKGROUNDS.find(x=>x.id===id);
+  if(b.eff.startMoney) game.money+=b.eff.startMoney;
+  closeModal(); fullRender(); saveGame();
+  notify('🎮 '+b.name+'(으)로 시작합니다!', '#ffd700');
+  setTimeout(showTutorial, 400);
+}
+
+function showTutorial(){
+  let html='<h2>📖 게임 설명</h2>'+
+    '<h3>🎯 목표</h3><ul class="tut-list">'+
+    '<li>일반시민 → 구의원 → 시장 → 도의원 → 도지사 → 국회의원 → <b>대통령</b> (6단계 선거)</li>'+
+    '<li>선거는 <b>반드시 단계별</b>로 진행됩니다. 이겨야 다음 단계가 열립니다.</li></ul>'+
+    '<h3>💰 자금 (수입의 핵심)</h3><ul class="tut-list">'+
+    '<li><b>클릭</b>: 캐릭터를 탭해 자금 획득. 연속 클릭 시 <b>콤보 배수</b>(최대 x5)!</li>'+
+    '<li><b>사업체</b>: 자동 수입. 같은 사업체를 10·25·50·100개 모으면 <b style="color:#f472b6;">마일스톤 x2</b> 폭증!</li>'+
+    '<li><b>🌟 황금 유권자</b>: 화면을 가로지르는 별을 클릭하면 잭팟/수입폭발/유명도 보너스!</li></ul>'+
+    '<h3>🚀 퀀텀 점프 (배수 시스템)</h3><ul class="tut-list">'+
+    '<li><b>조직/인맥</b>: 전체 수입에 곱해지는 영구 배수 (x2~x8)</li>'+
+    '<li><b>유명도 마일스톤</b>: 유명도가 10배씩 늘 때마다 자동 배수</li>'+
+    '<li><b style="color:#f472b6;">선거 승리</b>: 당선마다 <b>전체 수입 영구 x2!</b> (가장 큰 점프)</li></ul>'+
+    '<h3>🏛️ 정치인의 권력</h3><ul class="tut-list">'+
+    '<li>당선되면 <b>직책</b>을 얻고 <b>정치력</b>이 쌓입니다.</li>'+
+    '<li>정치력으로 <b>정책</b>을 시행 → 사업 x2, 클릭 x4, 전체 x3 등 강력한 영구 버프!</li>'+
+    '<li>유명도는 <b>홍보 활동</b>으로 올립니다 (수입과 분리됨 — 지지율은 선거 중에만 존재).</li></ul>'+
+    '<h3>🗳️ 선거 진행</h3><ul class="tut-list">'+
+    '<li>지역 선택(난이도·승률) → 5턴 선거운동 → TV토론 4문항 → 개표(±5% 변수)</li>'+
+    '<li>지지율 낮아도 운동자금·토론으로 <b>역전 가능</b>. 네거티브는 강력하나 역풍 리스크!</li></ul>'+
+    '<h3>📅 랜덤 이벤트 & 업적</h3><ul class="tut-list">'+
+    '<li>가끔 <b>스캔들/후원/방송 제의</b> 등 선택 이벤트가 발생합니다.</li>'+
+    '<li>업적 달성 시 보너스를 받습니다.</li></ul>'+
+    '<div class="modal-actions"><button class="btn-primary" onclick="closeModal()">시작하기!</button></div>';
+  showModal(html);
+}
+
+function resetGame(){
+  if(!confirm('정말 처음부터 다시 시작하시겠습니까?\n모든 진행도가 사라집니다.')) return;
+  try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
+  game=initState(); electionState=null; combo=0; comboTimer=0; buff=null;
+  closeModal(); fullRender();
+  notify('게임이 초기화되었습니다.','#fbbf24');
+  setTimeout(showBackgroundSelect, 300);
+}
+
+// ============================================================
+// INIT & LOOP
+// ============================================================
+document.getElementById('character').addEventListener('click', doClick);
+document.getElementById('electionBtn').addEventListener('click', startElection);
+
+const hadSave=loadGame();
+fullRender();
+if(!hadSave || !game.bg){ setTimeout(showBackgroundSelect, 300); }
+
+// 메인 루프 (100ms)
+setInterval(function(){
+  const now=Date.now(); const dt=(now-lastTick)/1000; lastTick=now;
+
+  // 수입
+  const inc=incomePerSec(); if(inc>0) game.money+=inc*dt;
+  const fps=famePerSec(); if(fps>0) game.fame+=fps*dt;
+  const pps=ppPerSec(); if(pps>0) game.politicalPower+=pps*dt;
+
+  // 콤보 감소
+  if(comboTimer>0){ comboTimer-=dt; if(comboTimer<=0){ combo=0; comboTimer=0; } }
+
+  // 버프 배너
+  hideBuffBannerIfDone();
+
+  // 이벤트 타이머 (약 75초마다)
+  game.eventTimer=(game.eventTimer||0)+dt;
+  if(game.eventTimer>75 && game.bg){ game.eventTimer=0; triggerEvent(); }
+
+  updateStats();
+}, 100);
+
+// 황금 유권자 (25~50초 랜덤)
+function scheduleGolden(){
+  const t=25000+Math.random()*25000;
+  setTimeout(function(){ if(game.bg) spawnGolden(); scheduleGolden(); }, t);
+}
+scheduleGolden();
+
+// 업적 주기 체크
+setInterval(checkAch, 2000);
+// 자동 저장
+setInterval(saveGame, 5000);
+window.addEventListener('beforeunload', saveGame);
+</script>
+</body>
+</html>
